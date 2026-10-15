@@ -10,6 +10,7 @@ public class RuneGame extends Task {
     private Rune selectedRune;
 
     public RuneGame() {
+        // list of all the possible Rune combinations (pngs).
         runes = new ArrayList<>();
         runes.add(new Rune("runeA", "file path"));
         runes.add(new Rune("runeB", "file path"));
@@ -19,14 +20,13 @@ public class RuneGame extends Task {
     }
     Random random = new Random();
 
-    //import timer things
+    //import timer
 
     // Game repeats after checkRune
     // Need checkRune
 
     // player earns a point or no point
 
-    //look into make runes clickable
 
     //doesn't show anything yet. text placeholders
 
