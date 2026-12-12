@@ -26,33 +26,34 @@ public class RuneGame {
     // Generates a new round
     public List<Rune> startRound() {
 
-        // Select a random target rune
+        // Randomly select the target rune
         selectedRune = runes.get(random.nextInt(runes.size()));
 
-        // Create a list of rune options
+        // Create a list of possible answers
         List<Rune> runeOptions = new ArrayList<>();
 
+        // Guarantee that the correct answer is an option
         runeOptions.add(selectedRune);
 
-        // Add the remaining runes
-        for (Rune rune : runes) {
-            if (!rune.equals(selectedRune)) {
-                runeOptions.add(rune);
+        // Add four other unique runes
+        while (runeOptions.size() < 5) {
+            Rune randomRune = runes.get(random.nextInt(runes.size()));
+
+            if (!runeOptions.contains(randomRune)) {
+                runeOptions.add(randomRune);
             }
         }
 
-        // Shuffle the options
         Collections.shuffle(runeOptions);
 
         return runeOptions;
     }
 
+
     // Checks the player's guess
     public boolean checkRune(Rune chosenRune) {
-
-        return chosenRune.getID() == selectedRune.getID();
+        return chosenRune.getID().equals(selectedRune.getID());
     }
-
     // Returns the target rune
     public Rune getSelectedRune() {
         return selectedRune;
