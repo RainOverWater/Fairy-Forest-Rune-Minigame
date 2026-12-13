@@ -1,6 +1,10 @@
 Timer.class
 Task.class
+GameView.class
 Player.class
+ResultsView.class
 Rune.class
+MainMenu.class
 Main.class
 RuneGame.class
+RewardCalculator.class

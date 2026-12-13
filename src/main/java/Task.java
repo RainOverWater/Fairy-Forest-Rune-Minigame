@@ -1,11 +1,18 @@
-public class Task {
-    // Tasks are minigames players can complete for in-game currency
+public abstract class Task {
 
-    protected int roundTime;
+    private final int roundTime;
+    private final String instructions;
 
-    // Score determines how much currency is earned
-    protected double score;
+    public Task(int roundTime, String instructions) {
+        this.roundTime = roundTime;
+        this.instructions = instructions;
+    }
 
-    // Instructions are displayed before the round begins
-    private String instructions;
+    public int getRoundTime() {
+        return roundTime;
+    }
+
+    public String getInstructions() {
+        return instructions;
+    }
 }
