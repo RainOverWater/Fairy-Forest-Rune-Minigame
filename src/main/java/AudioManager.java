@@ -43,7 +43,6 @@ public class AudioManager {
     }
 
     // Plays background music, which is longer
-    // Plays background music, which is longer
     public void playTaskMusic() {
 
         stopMusic();
