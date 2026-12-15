@@ -1,10 +1,11 @@
-Timer.class
-Task.class
-GameView.class
-Player.class
 ResultsView.class
-Rune.class
+AudioManager.class
 MainMenu.class
 Main.class
 RuneGame.class
 RewardCalculator.class
+Timer.class
+Task.class
+GameView.class
+Player.class
+Rune.class

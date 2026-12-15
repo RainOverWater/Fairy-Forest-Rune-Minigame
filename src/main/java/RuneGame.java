@@ -1,23 +1,26 @@
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Collections;
 
+// Game logic
 public class RuneGame extends Task {
 
-    private List<Rune> runes;
+    private final List<Rune> runes;
     private Rune selectedRune;
+
     private int correctAnswers = 0;
     private int incorrectAnswers = 0;
 
-    Random random = new Random();
+   private final Random random = new Random();
 
+    // Sends round duration and instructions to Task
     public RuneGame() {
         super(40, "Match as many runes as you can to the one inscribed within the time limit.");
 
         runes = new ArrayList<>();
 
+        // Runes are named the same way from D-O, so this counts down from D instead of listing each individual path
         for (char letter = 'D'; letter <= 'O'; letter++) {
             runes.add(new Rune(
                     "rune" + letter,
@@ -67,10 +70,11 @@ public class RuneGame extends Task {
     public Rune getSelectedRune() {
         return selectedRune;
     }
+    // Returns integer value of correct answers
     public int getCorrectAnswers() {
         return correctAnswers;
     }
-
+    // Returns integer value of incorrect answers
     public int getIncorrectAnswers() {
         return incorrectAnswers;
     }

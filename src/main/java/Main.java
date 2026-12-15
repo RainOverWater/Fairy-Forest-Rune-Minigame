@@ -1,22 +1,8 @@
 import javafx.application.Application;
-import javafx.stage.Stage;
 
-public class Main extends Application {
-
-    @Override
-    public void start(Stage stage) {
-
-        Player player = new Player();
-
-        stage.setTitle("Rune Minigame");
-
-        MainMenu menu = new MainMenu(player);
-        menu.show(stage);
-
-        stage.show();
-    }
-
+// Launches application
+public class Main {
     public static void main(String[] args) {
-        launch(args);
+        Application.launch(GameApplication.class, args);
     }
 }

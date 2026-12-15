@@ -1,4 +1,3 @@
-
 import java.util.List;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
@@ -11,6 +10,11 @@ import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 
 public class GameView {
+    // Rune sizes can be adjusted
+    // Target rune is the rune players need to find the match of
+    // Option rune are the 5 runes players need to sort through to find the correct match
+    private static final int TARGET_RUNE_SIZE = 275;
+    private static final int OPTION_RUNE_SIZE = 200;
 
     private RuneGame game;
     private ImageView targetRune;
@@ -21,6 +25,7 @@ public class GameView {
     private Label timerLabel;
     private Timer timer;
     private final Player player;
+    private final AudioManager audio = new AudioManager();
     public GameView(Player player) {
         this.player = player;
     }
@@ -30,9 +35,10 @@ public class GameView {
         // Initialize the game first
         game = new RuneGame();
 
-        // Retrieve instructions from Task
+        // Gets instructions from Task
         Label instructions = new Label(game.getInstructions());
 
+        // Creates labels that display the number of correct and incorrect answers
         feedback = new Label("");
         correctLabel = new Label("Correct: 0");
         incorrectLabel = new Label("Incorrect: 0");
@@ -40,19 +46,24 @@ public class GameView {
         // Initialize the timer using the game's duration
         timer = new Timer(game.getRoundTime());
         timerLabel = new Label("Time: " + timer.getTimeRemaining());
+        timerLabel.getStyleClass().add("timer");
 
         HBox scoreBox = new HBox(30);
         scoreBox.getChildren().addAll(correctLabel, incorrectLabel);
         scoreBox.setAlignment(Pos.CENTER);
 
+        // Runes are all PNGs, so they are loaded with ImageView
+        // targetRune is the rune players need to find the match of
         targetRune = new ImageView();
-        targetRune.setFitWidth(150);
+        // TARGET_RUNE_SIZE can be adjusted
+        targetRune.setFitWidth(TARGET_RUNE_SIZE);
         targetRune.setPreserveRatio(true);
 
         optionsBox = new HBox(15);
         optionsBox.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(20);
+        // Gets all the UI elements needed to play the game
         root.getChildren().addAll(
                 timerLabel,
                 scoreBox,
@@ -64,10 +75,15 @@ public class GameView {
 
         root.setAlignment(Pos.CENTER);
 
-        Scene gameScene = new Scene(root, 800, 600);
+        Scene gameScene = new Scene(root, 1200, 700);
+        gameScene.getStylesheets().add(
+                getClass().getResource("/styles/game.css").toExternalForm()
+        );
         stage.setScene(gameScene);
 
+
         nextRound();
+        audio.playTaskMusic();
         startTimer();
     }
 
@@ -96,21 +112,23 @@ public class GameView {
             );
 
             ImageView optionView = new ImageView(optionImage);
-            optionView.setFitWidth(80);
+            optionView.setFitWidth(OPTION_RUNE_SIZE);
             optionView.setPreserveRatio(true);
 
             Button runeButton = new Button();
             runeButton.setGraphic(optionView);
             runeButton.setFocusTraversable(false);
+            runeButton.getStyleClass().add("rune-button");
 
             runeButton.setOnAction(event -> {
 
                 if (game.checkRune(rune)) {
                     feedback.setText("Correct!");
+                    audio.playCorrectSound();
                 } else {
                     feedback.setText("Incorrect!");
+                    audio.playWrongSound();
                 }
-
                 correctLabel.setText("Correct: " + game.getCorrectAnswers());
                 incorrectLabel.setText("Incorrect: " + game.getIncorrectAnswers());
 
@@ -130,7 +148,7 @@ public class GameView {
     }
 
     private void endGame() {
-
+        audio.stopMusic();
         optionsBox.setDisable(true);
 
         int correct = game.getCorrectAnswers();
@@ -142,7 +160,7 @@ public class GameView {
                 correct, incorrect
         );
 
-        // Add the reward to the player's balance
+        // Add the reward to the player's total lumi
         player.addLumi(lumiEarned);
 
         Stage stage = (Stage) optionsBox.getScene().getWindow();
