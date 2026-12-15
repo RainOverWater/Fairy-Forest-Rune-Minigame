@@ -15,6 +15,7 @@ public class RuneGame extends Task {
    private final Random random = new Random();
 
     // Sends round duration and instructions to Task
+    // First parameter is the duration of time in seconds
     public RuneGame() {
         super(40, "Match as many runes as you can to the one inscribed within the time limit.");
 

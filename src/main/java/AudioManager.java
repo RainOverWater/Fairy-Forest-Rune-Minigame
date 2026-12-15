@@ -1,7 +1,11 @@
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
-import java.util.Random;
+import javafx.scene.media.MediaException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Collections;
 
 public class AudioManager {
 
@@ -10,44 +14,95 @@ public class AudioManager {
     private final AudioClip correctSound;
     private final AudioClip wrongSound;
 
-    private final Random random = new Random();
 
     // Loads short audio clips
     public AudioManager() {
 
-        correctSound = new AudioClip(
-                getClass().getResource(
-                        "/sounds/CorrectGuess.mp3"
-                ).toExternalForm()
-        );
-
-        wrongSound = new AudioClip(
-                getClass().getResource(
-                        "/sounds/WrongGuess.mp3"
-                ).toExternalForm()
-        );
+        correctSound = loadSound("/sounds/CorrectGuess.mp3");
+        wrongSound = loadSound("/sounds/WrongGuess.mp3");
     }
 
+    // Loads sound effects and handles missing or invalid audio files
+    private AudioClip loadSound(String path) {
+        try {
+            URL resource = getClass().getResource(path);
+
+            // Checks that the sound file exists
+            if (resource == null) {
+                throw new IllegalArgumentException(
+                        "Sound file not found: " + path
+                );
+            }
+
+            return new AudioClip(resource.toExternalForm());
+
+        } catch (IllegalArgumentException | MediaException e) {
+            System.err.println(e.getMessage());
+            return null;
+        }
+    }
+
+    // Plays background music, which is longer
     // Plays background music, which is longer
     public void playTaskMusic() {
 
         stopMusic();
 
-        // Selects a random number from the number of background music options.
-        // This doesn't change so it's specified as 3.
-        int track = random.nextInt(3) + 1;
+        // Creates a list of background music options
+        List<Integer> tracks = new ArrayList<>();
 
-        // Background music is all named the same way, so the randomly selected number is attached to the end
-        String path = "/sounds/TaskMusic" + track + ".mp3";
+        for (int i = 1; i <= 3; i++) {
+            tracks.add(i);
+        }
 
-        Media music = new Media(
-                getClass().getResource(path).toExternalForm()
-        );
+        // Randomizes the order in which music tracks are attempted
+        Collections.shuffle(tracks);
 
-        musicPlayer = new MediaPlayer(music);
-        musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-        musicPlayer.setVolume(0.6);
-        musicPlayer.play();
+        // Attempts to load each track until one succeeds
+        for (int track : tracks) {
+
+            String path = "/sounds/TaskMusic" + track + ".mp3";
+
+            try {
+                URL resource = getClass().getResource(path);
+
+                // Verifies that the music file exists
+                if (resource == null) {
+                    throw new IllegalArgumentException(
+                            "Music file not found: " + path
+                    );
+                }
+
+                Media music = new Media(resource.toExternalForm());
+
+                musicPlayer = new MediaPlayer(music);
+                musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+                musicPlayer.setVolume(0.6);
+
+                // Handles errors that occur during media playback
+                MediaPlayer currentPlayer = musicPlayer;
+
+                currentPlayer.setOnError(() -> {
+                    System.err.println(currentPlayer.getError());
+
+                    if (musicPlayer == currentPlayer) {
+                        stopMusic();
+                    }
+                });
+
+                musicPlayer.play();
+
+                // Exits the method once a track successfully starts
+                return;
+
+            } catch (IllegalArgumentException | MediaException e) {
+                System.err.println(e.getMessage());
+                stopMusic();
+            }
+        }
+
+        // Continues gameplay without music if all tracks fail
+        System.err.println("No background music tracks could be loaded.");
     }
 
     // Stops music
@@ -62,11 +117,15 @@ public class AudioManager {
 
     // Plays CorrectSound when players make a correct guess
     public void playCorrectSound() {
-        correctSound.play();
+        if (correctSound != null) {
+            correctSound.play();
+        }
     }
 
     // Plays WrongSound when players make an incorrect guess
     public void playWrongSound() {
-        wrongSound.play();
+        if (wrongSound != null) {
+            wrongSound.play();
+        }
     }
 }

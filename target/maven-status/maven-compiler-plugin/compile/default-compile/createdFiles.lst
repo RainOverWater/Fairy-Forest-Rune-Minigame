@@ -3,6 +3,7 @@ AudioManager.class
 MainMenu.class
 Main.class
 RuneGame.class
+GameApplication.class
 RewardCalculator.class
 Timer.class
 Task.class

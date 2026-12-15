@@ -8,11 +8,16 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
+import java.io.InputStream;
+import java.io.IOException;
+import javafx.scene.control.Alert;
+import java.util.Map;
+import java.util.HashMap;
 
 public class GameView {
     // Rune sizes can be adjusted
     // Target rune is the rune players need to find the match of
-    // Option rune are the 5 runes players need to sort through to find the correct match
+    // Option runes are the 5 runes players need to sort through to find the correct match
     private static final int TARGET_RUNE_SIZE = 275;
     private static final int OPTION_RUNE_SIZE = 200;
 
@@ -26,6 +31,10 @@ public class GameView {
     private Timer timer;
     private final Player player;
     private final AudioManager audio = new AudioManager();
+
+    // Stores previously loaded rune images to avoid repeated loading
+    private final Map<String, Image> imageCache = new HashMap<>();
+
     public GameView(Player player) {
         this.player = player;
     }
@@ -38,7 +47,7 @@ public class GameView {
         // Gets instructions from Task
         Label instructions = new Label(game.getInstructions());
 
-        // Creates labels that display the number of correct and incorrect answers
+        // Creates labels that display feedback and answer counts
         feedback = new Label("");
         correctLabel = new Label("Correct: 0");
         incorrectLabel = new Label("Incorrect: 0");
@@ -52,9 +61,9 @@ public class GameView {
         scoreBox.getChildren().addAll(correctLabel, incorrectLabel);
         scoreBox.setAlignment(Pos.CENTER);
 
-        // Runes are all PNGs, so they are loaded with ImageView
-        // targetRune is the rune players need to find the match of
+        // Displays the target rune that players need to match
         targetRune = new ImageView();
+
         // TARGET_RUNE_SIZE can be adjusted
         targetRune.setFitWidth(TARGET_RUNE_SIZE);
         targetRune.setPreserveRatio(true);
@@ -63,6 +72,7 @@ public class GameView {
         optionsBox.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(20);
+
         // Gets all the UI elements needed to play the game
         root.getChildren().addAll(
                 timerLabel,
@@ -79,12 +89,50 @@ public class GameView {
         gameScene.getStylesheets().add(
                 getClass().getResource("/styles/game.css").toExternalForm()
         );
+
         stage.setScene(gameScene);
 
-
         nextRound();
-        audio.playTaskMusic();
-        startTimer();
+
+        // Only starts the music and timer if the images loaded successfully
+        if (!optionsBox.isDisable()) {
+            audio.playTaskMusic();
+            startTimer();
+        }
+    }
+
+    // Loads a rune image and handles missing or invalid image files
+// Loads and caches rune images to avoid repeatedly loading files
+    private Image loadImage(String path) {
+
+        // Returns the existing image if it has already been loaded
+        if (imageCache.containsKey(path)) {
+            return imageCache.get(path);
+        }
+
+        try (InputStream stream = getClass().getResourceAsStream(path)) {
+
+            // Verifies that the image file exists
+            if (stream == null) {
+                throw new IOException("Image not found: " + path);
+            }
+
+            Image image = new Image(stream);
+
+            // Checks whether the image loaded successfully
+            if (image.isError()) {
+                throw new IOException("Unable to load image: " + path);
+            }
+
+            // Stores the successfully loaded image for future use
+            imageCache.put(path, image);
+
+            return image;
+
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+            return null;
+        }
     }
 
     private void nextRound() {
@@ -94,10 +142,14 @@ public class GameView {
 
         Rune selectedRune = game.getSelectedRune();
 
-        // Update the target rune image
-        Image image = new Image(
-                getClass().getResourceAsStream(selectedRune.getImagePath())
-        );
+        // Load the target rune image
+        Image image = loadImage(selectedRune.getImagePath());
+
+        // Prevents gameplay if the target image failed to load
+        if (image == null) {
+            handleImageError();
+            return;
+        }
 
         targetRune.setImage(image);
 
@@ -107,9 +159,13 @@ public class GameView {
         // Generate new answer buttons
         for (Rune rune : runeOptions) {
 
-            Image optionImage = new Image(
-                    getClass().getResourceAsStream(rune.getImagePath())
-            );
+            Image optionImage = loadImage(rune.getImagePath());
+
+            // Prevents gameplay if an option image failed to load
+            if (optionImage == null) {
+                handleImageError();
+                return;
+            }
 
             ImageView optionView = new ImageView(optionImage);
             optionView.setFitWidth(OPTION_RUNE_SIZE);
@@ -129,6 +185,7 @@ public class GameView {
                     feedback.setText("Incorrect!");
                     audio.playWrongSound();
                 }
+
                 correctLabel.setText("Correct: " + game.getCorrectAnswers());
                 incorrectLabel.setText("Incorrect: " + game.getIncorrectAnswers());
 
@@ -137,6 +194,19 @@ public class GameView {
 
             optionsBox.getChildren().add(runeButton);
         }
+    }
+
+    // Displays an error and prevents gameplay with missing images
+    private void handleImageError() {
+        timer.stop();
+        audio.stopMusic();
+        optionsBox.setDisable(true);
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Image Error");
+        alert.setHeaderText("Unable to load rune images.");
+        alert.setContentText("Please check the game resource files.");
+        alert.showAndWait();
     }
 
     private void startTimer() {
@@ -160,7 +230,7 @@ public class GameView {
                 correct, incorrect
         );
 
-        // Add the reward to the player's total lumi
+        // Add the reward to the player's total Lumi
         player.addLumi(lumiEarned);
 
         Stage stage = (Stage) optionsBox.getScene().getWindow();
